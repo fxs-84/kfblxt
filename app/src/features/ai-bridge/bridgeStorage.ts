@@ -4,7 +4,7 @@ import { formatSnapshotMarkdown } from "./snapshot.mapper";
 export const SNAPSHOT_MD_FILENAME = "kfblxt_latest.md";
 export const SNAPSHOT_JSON_FILENAME = "kfblxt_latest.json";
 
-interface DirHandleLike {
+export interface DirHandleLike {
   name: string;
   queryPermission?: (desc: { mode: "read" | "readwrite" }) => Promise<PermissionState>;
   requestPermission?: (desc: { mode: "read" | "readwrite" }) => Promise<PermissionState>;

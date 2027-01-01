@@ -6,6 +6,8 @@ import {
   createEncounterDual,
   updateEncounterDual,
   deleteEncounterDual,
+  toRow,
+  fromRow,
 } from "./encounter-supabase";
 
 const ORG = "00000000-0000-4000-8000-0000000000f0";
@@ -88,5 +90,28 @@ describe("encounter dual-mode dispatcher (no Supabase env → fallback)", () => 
     const e = await createEncounterDual(inputA as Parameters<typeof createEncounterDual>[0]);
     await deleteEncounterDual(e.id);
     expect(await findEncounterByIdDual(e.id)).toBeNull();
+  });
+});
+
+describe("encounter Supabase 字段映射完整性（防静默丢字段）", () => {
+  it("soap_note 与 amount 在 toRow/fromRow 往返不丢失", () => {
+    const input = {
+      id: "e9999999-9999-4999-8999-999999999999",
+      orgId: ORG,
+      patientId: PATIENT_A,
+      encounterDate: new Date("2026-12-30T08:00:00.000Z"),
+      visitType: "复诊" as const,
+      status: "已结束" as const,
+      amount: 208,
+      soapNote: "主诉右肩臂痛10天，查体椎间孔挤压试验阳性，建议先拍片。",
+      chiefComplaint: cc(),
+      createdAt: new Date("2026-12-30T08:00:00.000Z"),
+    };
+    const row = toRow(input, "user-1");
+    expect(row.soap_note).toBe(input.soapNote);
+    expect(row.amount).toBe(208);
+    const back = fromRow({ ...row, soap_note: input.soapNote });
+    expect(back.soapNote).toBe(input.soapNote);
+    expect(back.amount).toBe(208);
   });
 });

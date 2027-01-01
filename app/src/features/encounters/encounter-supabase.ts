@@ -23,13 +23,14 @@ export function toRow(input: EncounterInput & { id: string; createdAt: Date }, a
     visit_type: input.visitType,
     status: input.status,
     amount: typeof input.amount === "number" ? input.amount : 0,
+    soap_note: input.soapNote ?? null,
     chief_complaint: input.chiefComplaint,
     created_at: input.createdAt.toISOString(),
     created_by: actorIdOverride ?? getSession().userId,
   };
 }
 
-function fromRow(row: Record<string, unknown>): EncounterRecord {
+export function fromRow(row: Record<string, unknown>): EncounterRecord {
   const enc = row.encounter_date;
   const crt = row.created_at;
   return {
@@ -40,6 +41,7 @@ function fromRow(row: Record<string, unknown>): EncounterRecord {
     visitType: row.visit_type as EncounterRecord["visitType"],
     status: row.status as EncounterRecord["status"],
     amount: typeof row.amount === "number" ? row.amount : 0,
+    soapNote: (row.soap_note as string) ?? undefined,
     chiefComplaint: row.chief_complaint as EncounterRecord["chiefComplaint"],
     createdAt: new Date(typeof crt === "string" ? crt : String(crt)),
     createdBy: (row.created_by as string) ?? null,
@@ -100,6 +102,8 @@ export async function updateEncounterDual(id: string, patch: Partial<EncounterIn
   if (patch.visitType !== undefined) row.visit_type = patch.visitType;
   if (patch.status !== undefined) row.status = patch.status;
   if (patch.chiefComplaint !== undefined) row.chief_complaint = patch.chiefComplaint;
+  if (patch.soapNote !== undefined) row.soap_note = patch.soapNote;
+  if (patch.amount !== undefined) row.amount = patch.amount;
   const { data, error } = await supabase.from("encounters").update(row).eq("id", id).select().maybeSingle();
   if (error || !data) throw new Error(`更新就诊失败: ${error?.message ?? "无响应"}`);
   return fromRow(data);

@@ -7,6 +7,7 @@ import { useSession } from "../../../components/auth/useSession";
 import { MyFilterToggle, applyMyFilter } from "../../../components/auth/MyFilterToggle";
 import { hasSupabaseConfig } from "../../../lib/supabase";
 import { AiSyncButton } from "../../ai-bridge/AiSyncButton";
+import { CloudAutoSyncAuth } from "../../ai-bridge/CloudAutoSyncAuth";
 
 export function PatientListPage() {
   const navigate = useNavigate();
@@ -39,7 +40,10 @@ export function PatientListPage() {
           <p className="page-subtitle">神经科学特色病历 · 客户档案</p>
         </div>
         <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
-          <AiSyncButton />
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
+            <AiSyncButton />
+            <CloudAutoSyncAuth />
+          </div>
           {hasSupabaseConfig() && (
             <Link to="/migrate" className="btn btn--ghost" style={{ fontSize: 13 }}>
               导入本地数据
