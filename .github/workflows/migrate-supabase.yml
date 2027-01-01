@@ -1,12 +1,12 @@
 name: Apply Supabase Migrations
 
-  on:
-    workflow_dispatch:
-      inputs:
-        db_url:
-          description: 'Supabase DB 连接串(postgresql://...)'
-          required: true
-          type: string
+on:
+  workflow_dispatch:
+    inputs:
+      db_url:
+        description: 'Supabase DB 连接串(postgresql://...)'
+        required: true
+        type: string
 
   jobs:
     migrate:
@@ -45,7 +45,6 @@ name: Apply Supabase Migrations
           env:
             DB_URL: ${{ inputs.db_url }}
           run: |
-            COUNT=$(psql "$DB_URL" -t -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND
-  table_type='BASE TABLE';" | xargs)
+            COUNT=$(psql "$DB_URL" -t -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';" | xargs)
             echo "现存 public 表数量: $COUNT"
             [ "$COUNT" -ge 10 ] || (echo "::error::表数量不足" && exit 1)
