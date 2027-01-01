@@ -6,6 +6,7 @@ import { calcAge, formatDate, SEX_LABELS } from "../../../lib/format";
 import { useSession } from "../../../components/auth/useSession";
 import { MyFilterToggle, applyMyFilter } from "../../../components/auth/MyFilterToggle";
 import { hasSupabaseConfig } from "../../../lib/supabase";
+import { AiSyncButton } from "../../ai-bridge/AiSyncButton";
 
 export function PatientListPage() {
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ export function PatientListPage() {
           <p className="page-subtitle">神经科学特色病历 · 客户档案</p>
         </div>
         <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
+          <AiSyncButton />
           {hasSupabaseConfig() && (
             <Link to="/migrate" className="btn btn--ghost" style={{ fontSize: 13 }}>
               导入本地数据
