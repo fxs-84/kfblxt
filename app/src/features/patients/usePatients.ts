@@ -5,6 +5,7 @@ import { can } from "../../lib/rbac";
 import { patientRepository } from "./patient.repository";
 import {
   findAllPatientsDual,
+  findPatientByIdSupabase,
   createPatientDual,
   updatePatientDual,
   deletePatientDual,
@@ -25,9 +26,7 @@ async function readAll(): ReturnType<typeof patientRepository.findAll> {
 
 async function readOne(id: string) {
   if (hasSupabaseConfig()) {
-    // findAllPatientsDual 返回全量,客户端过滤不高效但够用
-    const all = await readAll();
-    return all.find((p) => p.id === id) ?? null;
+    return findPatientByIdSupabase(id);
   }
   return patientRepository.findById(id as string);
 }

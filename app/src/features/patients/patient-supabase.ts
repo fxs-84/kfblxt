@@ -63,16 +63,41 @@ function fromRow(row: Record<string, unknown>): PatientRecord {
   };
 }
 
+const PATIENT_PAGE_SIZE = 1000;
+
 export async function findAllPatientsSupabase(orgId: string): Promise<PatientRecord[]> {
+  const supabase = getSupabase()!;
+  const all: Record<string, unknown>[] = [];
+  let from = 0;
+  for (;;) {
+    const to = from + PATIENT_PAGE_SIZE - 1;
+    const { data, error } = await supabase
+      .from("patients")
+      .select("*")
+      .eq("org_id", orgId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to);
+    if (error) throw new Error(`查询客户失败: ${error.message}`);
+    const page = (data ?? []) as Record<string, unknown>[];
+    all.push(...page);
+    if (page.length < PATIENT_PAGE_SIZE) break;
+    from += PATIENT_PAGE_SIZE;
+  }
+  return all.map(fromRow);
+}
+
+export async function findPatientByIdSupabase(id: string): Promise<PatientRecord | null> {
   const supabase = getSupabase()!;
   const { data, error } = await supabase
     .from("patients")
     .select("*")
-    .eq("org_id", orgId)
+    .eq("id", id)
     .is("deleted_at", null)
-    .order("created_at", { ascending: false });
+    .maybeSingle();
   if (error) throw new Error(`查询客户失败: ${error.message}`);
-  return (data ?? []).map(fromRow);
+  return data ? fromRow(data as Record<string, unknown>) : null;
 }
 
 export async function createPatientSupabase(input: PatientInput): Promise<PatientRecord> {
